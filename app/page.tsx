@@ -1,103 +1,172 @@
-import Image from "next/image";
 
-export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
-  );
+'use client';
+
+
+import React, { useEffect, useState, useRef } from 'react';
+
+
+type GifItem = {
+src: string;
+name: string;
+};
+
+
+export default function GifShowcase() {
+const [gifs, setGifs] = useState<GifItem[]>([]);
+const [query, setQuery] = useState('');
+const [selected, setSelected] = useState<GifItem | null>(null);
+const [isLoading, setIsLoading] = useState(true);
+const lightboxRef = useRef<HTMLDivElement | null>(null);
+
+
+useEffect(() => {
+let cancelled = false;
+async function load() {
+setIsLoading(true);
+try {
+const res = await fetch('/gifs.json');
+if (!res.ok) throw new Error('Could not load /gifs.json');
+const list: string[] = await res.json();
+if (cancelled) return;
+const items = list.map((p) => ({ src: `/${p}`, name: p.split('/').pop() || p }));
+setGifs(items);
+} catch (e) {
+console.error(e);
+setGifs([]);
+} finally {
+setIsLoading(false);
+}
+}
+load();
+return () => {
+cancelled = true;
+};
+}, []);
+
+
+useEffect(() => {
+function onKey(e: KeyboardEvent) {
+if (!selected) return;
+if (e.key === 'Escape') setSelected(null);
+if (e.key === 'ArrowRight') moveSelected(1);
+if (e.key === 'ArrowLeft') moveSelected(-1);
+}
+window.addEventListener('keydown', onKey);
+return () => window.removeEventListener('keydown', onKey);
+}, [selected, gifs]);
+
+
+function moveSelected(delta: number) {
+if (!selected) return;
+const idx = gifs.findIndex((g) => g.src === selected.src);
+if (idx === -1) return;
+const next = (idx + delta + gifs.length) % gifs.length;
+setSelected(gifs[next]);
+}
+
+
+const filtered = gifs.filter((g) => g.name.toLowerCase().includes(query.toLowerCase()));
+
+
+return (
+<main className="min-h-screen bg-gradient-to-b from-slate-900 to-slate-800 text-white p-6">
+<div className="max-w-6xl mx-auto">
+<header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+<div>
+<h1 className="text-3xl font-extrabold tracking-tight">GIF Showcase</h1>
+<p className="text-slate-300 mt-1">A sleek local GIF gallery — add GIFs to <code>public/gifs</code> and list them in <code>public/gifs.json</code>.</p>
+</div>
+
+
+<div className="flex items-center gap-3">
+<label className="relative">
+<input
+value={query}
+onChange={(e) => setQuery(e.target.value)}
+placeholder="Search GIFs..."
+className="bg-slate-700/40 placeholder-slate-300 px-4 py-2 rounded-full focus:outline-none focus:ring-2 focus:ring-slate-500"
+/>
+<span className="sr-only">Search GIFs</span>
+</label>
+
+
+<button
+onClick={() => setQuery('')}
+className="px-3 py-2 bg-slate-700/30 hover:bg-slate-700/50 rounded-full text-sm"
+>
+Clear
+</button>
+</div>
+</header>
+
+
+<section>
+{isLoading ? (
+<div className="py-24 text-center text-slate-300">Loading GIFs…</div>
+) : filtered.length === 0 ? (
+<div className="py-24 text-center text-slate-400">No GIFs found. Try adding some to <code>public/gifs</code>.</div>
+) : (
+<div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+{filtered.map((g) => (
+<article
+key={g.src}
+className="relative rounded-xl overflow-hidden bg-gradient-to-b from-slate-700/30 to-slate-800/30 shadow-lg hover:scale-[1.02] transition-transform cursor-pointer"
+onClick={() => setSelected(g)}
+>
+<div className="aspect-w-1 aspect-h-1 w-full">
+{/* eslint-disable-next-line @next/next/no-img-element */}
+<img
+src={g.src}
+alt={g.name}
+loading="lazy"
+className="w-full h-full object-cover"
+/>
+</div>
+<div className="absolute left-2 bottom-2 rounded-md px-2 py-1 bg-black/40 backdrop-blur text-xs">
+{g.name}
+</div>
+</article>
+))}
+</div>
+)}
+</section>
+
+
+{/* Lightbox */}
+{selected && (
+<div
+ref={lightboxRef}
+className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/70"
+onClick={(e) => { if (e.target === lightboxRef.current) setSelected(null); }}
+>
+<div className="max-w-4xl w-full">
+<div className="relative bg-slate-900 rounded-xl overflow-hidden shadow-2xl">
+<div className="aspect-w-16 aspect-h-9 w-full bg-black">
+{/* eslint-disable-next-line @next/next/no-img-element */}
+<img src={selected.src} alt={selected.name} className="w-full h-full object-contain" />
+</div>
+
+
+<div className="p-3 flex items-center justify-between gap-3">
+<div className="text-sm text-slate-200 font-medium">{selected.name}</div>
+<div className="flex items-center gap-2">
+<a href={selected.src} download className="px-3 py-1 rounded-md bg-slate-700/60 hover:bg-slate-700/80 text-sm">
+Download
+</a>
+<button onClick={() => moveSelected(-1)} className="px-3 py-1 rounded-md bg-slate-700/30">◀</button>
+<button onClick={() => moveSelected(1)} className="px-3 py-1 rounded-md bg-slate-700/30">▶</button>
+<button onClick={() => setSelected(null)} className="px-3 py-1 rounded-md bg-red-600/80">Close</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+)}
+
+
+<footer className="mt-8 text-center text-slate-400 text-sm">Built with ❤️ · Next.js + Tailwind</footer>
+</div>
+</main>
+);
 }
