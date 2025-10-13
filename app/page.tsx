@@ -208,7 +208,7 @@ className="w-full h-full object-cover"
             </a>
             <button
   onClick={() => {
-    const baseUrl = 'https://gif-showcase.vercel.app';
+    const baseUrl = 'https://gif-showcase.vercel.app/';
     const fullLink = selected.src.startsWith('http') ? selected.src : `${baseUrl}${selected.src}`;
     navigator.clipboard.writeText(fullLink);
   }}
