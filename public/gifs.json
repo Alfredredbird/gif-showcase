@@ -1,3 +1,8 @@
 [
-"gifs/abs_keg.gif"
+  {
+    "src": "gifs/abs_keg.gif",
+    "name": "Absolute Keg",
+    "author": "Alfredredbird",
+    "tags": ["funny", "meme", "sea", "sea of theives", "keg"]
+  }
 ]
