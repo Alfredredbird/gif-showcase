@@ -168,8 +168,9 @@ className="w-full h-full object-cover"
   >
     <div className="max-w-4xl w-full">
       <div className="relative bg-slate-900 rounded-xl overflow-hidden shadow-2xl">
+        
+        {/* GIF */}
         <div className="aspect-w-16 aspect-h-9 w-full bg-black">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={selected.src}
             alt={selected.name}
@@ -177,16 +178,18 @@ className="w-full h-full object-cover"
           />
         </div>
 
-        {/* Info */}
-        <div className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex flex-col">
-            <div className="text-sm text-slate-200 font-medium">{selected.name}</div>
-            <div className="text-xs text-slate-400">by {selected.author}</div>
-            <div className="flex flex-wrap gap-1 mt-1">
+        {/* Info Card */}
+        <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-800/50 backdrop-blur-md">
+          
+          {/* Details */}
+          <div className="flex flex-col gap-1">
+            <div className="text-lg text-slate-200 font-semibold">{selected.name}</div>
+            <div className="text-sm text-slate-400">by {selected.author}</div>
+            <div className="flex flex-wrap gap-2 mt-1">
               {selected.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="bg-slate-700/40 px-2 py-0.5 rounded text-[0.7rem]"
+                  className="bg-slate-700/40 px-2 py-0.5 rounded text-xs"
                 >
                   {tag}
                 </span>
@@ -194,7 +197,8 @@ className="w-full h-full object-cover"
             </div>
           </div>
 
-          <div className="flex items-center gap-2 mt-2 sm:mt-0">
+          {/* Actions */}
+          <div className="flex flex-wrap items-center gap-2 mt-2 sm:mt-0">
             <a
               href={selected.src}
               download
@@ -202,6 +206,12 @@ className="w-full h-full object-cover"
             >
               Download
             </a>
+            <button
+              onClick={() => navigator.clipboard.writeText(selected.src)}
+              className="px-3 py-1 rounded-md bg-slate-700/60 hover:bg-slate-700/80 text-sm"
+            >
+              Copy Link
+            </button>
             <button
               onClick={() => moveSelected(-1)}
               className="px-3 py-1 rounded-md bg-slate-700/30"
@@ -221,11 +231,13 @@ className="w-full h-full object-cover"
               Close
             </button>
           </div>
+
         </div>
       </div>
     </div>
   </div>
 )}
+
 
 
 <footer className="mt-8 text-center text-slate-400 text-sm">Built with ❤️ · Next.js + Tailwind</footer>
