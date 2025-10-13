@@ -207,11 +207,16 @@ className="w-full h-full object-cover"
               Download
             </a>
             <button
-              onClick={() => navigator.clipboard.writeText(selected.src)}
-              className="px-3 py-1 rounded-md bg-slate-700/60 hover:bg-slate-700/80 text-sm"
-            >
-              Copy Link
-            </button>
+  onClick={() => {
+    const baseUrl = 'https://gif-showcase.vercel.app';
+    const fullLink = selected.src.startsWith('http') ? selected.src : `${baseUrl}${selected.src}`;
+    navigator.clipboard.writeText(fullLink);
+  }}
+  className="px-3 py-1 rounded-md bg-slate-700/60 hover:bg-slate-700/80 text-sm"
+>
+  Copy Link
+</button>
+
             <button
               onClick={() => moveSelected(-1)}
               className="px-3 py-1 rounded-md bg-slate-700/30"
